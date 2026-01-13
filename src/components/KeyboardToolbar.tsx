@@ -39,14 +39,14 @@ export function KeyboardToolbar({ visible, onDismiss }: KeyboardToolbarProps) {
             <Ionicons 
               name="arrow-undo" 
               size={20} 
-              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.5)'} 
+              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)'} 
             />
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
             <Ionicons 
               name="arrow-redo" 
               size={20} 
-              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.5)'} 
+              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)'} 
             />
           </TouchableOpacity>
         </View>
@@ -56,7 +56,7 @@ export function KeyboardToolbar({ visible, onDismiss }: KeyboardToolbarProps) {
             <Ionicons 
               name="code-slash" 
               size={18} 
-              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.7)'} 
+              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.7)'} 
             />
           </TouchableOpacity>
         </View>
@@ -86,14 +86,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: Platform.select({
-      ios: 'rgba(209, 213, 219, 0.95)',
+      ios: '#D1D5DB',
       android: 'rgba(30, 30, 30, 0.98)',
     }),
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: Platform.OS === 'ios' ? StyleSheet.hairlineWidth : 0,
     borderTopColor: Platform.select({
-      ios: 'rgba(0, 0, 0, 0.2)',
+      ios: 'rgba(0, 0, 0, 0.3)',
       android: 'rgba(255, 255, 255, 0.1)',
     }),
   },
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 6,
     backgroundColor: Platform.select({
-      ios: 'rgba(0, 0, 0, 0.1)',
+      ios: 'rgba(0, 0, 0, 0.08)',
       android: 'rgba(255, 255, 255, 0.1)',
     }),
   },
