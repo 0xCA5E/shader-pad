@@ -150,61 +150,6 @@ void main() {
     
     gl_FragColor = vec4(col, 1.0);
 }`
-  },
-  {
-    id: 'multitouch-demo',
-    name: 'Multi-touch Dots',
-    description: 'Demonstrates u_touches[10] array',
-    code: `precision mediump float;
-uniform float u_time;
-uniform vec2 u_resolution;
-uniform vec2 u_touches[10];
-
-void main() {
-    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-    float aspect = u_resolution.x / u_resolution.y;
-    uv.x *= aspect;
-    
-    float m = 0.0;
-    for(int i = 0; i < 10; i++) {
-        vec2 t = u_touches[i];
-        if(t.x > 0.0 || t.y > 0.0) {
-            t.x *= aspect;
-            float d = distance(uv, t);
-            m += smoothstep(0.05, 0.0, d);
-        }
-    }
-    
-    vec3 col = mix(vec3(0.05), vec3(0.2, 0.6, 1.0), m);
-    gl_FragColor = vec4(col, 1.0);
-}`
-  },
-  {
-    id: 'gyro-tilt',
-    name: 'Gyroscope Tilt',
-    description: 'Uses u_gyro for 3D orientation',
-    code: `precision mediump float;
-uniform float u_time;
-uniform vec2 u_resolution;
-uniform vec3 u_gyro; // x, y, z rotation
-
-void main() {
-    vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / u_resolution.y;
-    
-    // Use gyro x/y to offset center
-    vec2 offset = u_gyro.xy * 0.5;
-    float d = length(uv - offset);
-    
-    float ring = sin(d * 20.0 - u_time * 3.0) * 0.5 + 0.5;
-    ring *= smoothstep(0.5, 0.4, d);
-    
-    vec3 col = vec3(ring);
-    col.r *= abs(u_gyro.x) + 0.5;
-    col.g *= abs(u_gyro.y) + 0.5;
-    col.b *= abs(u_gyro.z) + 0.5;
-    
-    gl_FragColor = vec4(col, 1.0);
-}`
   }
 ];
 
