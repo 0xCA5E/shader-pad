@@ -1,5 +1,6 @@
-import React, { useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
-import { StyleSheet, View, Platform } from 'react-native';
+import React, { useRef, useEffect, forwardRef, useImperativeHandle, useState } from 'react';
+import { StyleSheet, View, Platform, Dimensions } from 'react-native';
+import { GLView, ExpoWebGLRenderingContext } from 'expo-gl';
 
 interface WebGLCanvasProps {
   shaderCode: string;
@@ -26,9 +27,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
   onCompileError,
   onFpsUpdate,
 }, ref) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const glRef = useRef<WebGLRenderingContext | null>(null);
+  const glRef = useRef<ExpoWebGLRenderingContext | null>(null);
   const programRef = useRef<WebGLProgram | null>(null);
   const animationRef = useRef<number>(0);
   const startTimeRef = useRef<number>(Date.now());
@@ -40,6 +39,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
   const pausedRef = useRef<boolean>(paused);
   const touchRef = useRef<{ x: number; y: number }>(touch);
   const lastCompiledCodeRef = useRef<string>('');
+  const positionBufferRef = useRef<WebGLBuffer | null>(null);
 
   shaderCodeRef.current = shaderCode;
   pausedRef.current = paused;
@@ -53,7 +53,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
     },
   }));
 
-  const compileShader = (gl: WebGLRenderingContext, type: number, source: string): WebGLShader | { error: string } | null => {
+  const compileShader = (gl: ExpoWebGLRenderingContext, type: number, source: string): WebGLShader | { error: string } | null => {
     const shader = gl.createShader(type);
     if (!shader) return null;
     
@@ -69,14 +69,10 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
     return shader;
   };
 
-  const createProgram = (gl: WebGLRenderingContext, vertexSource: string, fragmentSource: string): WebGLProgram | { error: string } => {
+  const createProgram = (gl: ExpoWebGLRenderingContext, vertexSource: string, fragmentSource: string): WebGLProgram | { error: string } => {
     const vertexShader = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
-    if (!vertexShader) {
-      return { error: 'Failed to create vertex shader' };
-    }
-    if ('error' in vertexShader) {
-      return { error: 'Vertex shader error: ' + vertexShader.error };
-    }
+    if (!vertexShader) return { error: 'Failed to create vertex shader' };
+    if ('error' in vertexShader) return { error: 'Vertex shader error: ' + vertexShader.error };
 
     const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
     if (!fragmentShader) {
@@ -111,7 +107,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
     return program;
   };
 
-  const tryCompileShader = (gl: WebGLRenderingContext, code: string) => {
+  const tryCompileShader = (gl: ExpoWebGLRenderingContext, code: string) => {
     const result = createProgram(gl, VERTEX_SHADER, code);
     
     if ('error' in result) {
@@ -125,34 +121,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
     }
   };
 
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-
-    const container = containerRef.current;
-    if (!container) return;
-
-    const canvas = document.createElement('canvas');
-    canvas.style.position = 'absolute';
-    canvas.style.top = '0';
-    canvas.style.left = '0';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.display = 'block';
-    container.appendChild(canvas);
-    canvasRef.current = canvas;
-
-    const gl = canvas.getContext('webgl', { 
-      antialias: true,
-      preserveDrawingBuffer: true 
-    }) || canvas.getContext('experimental-webgl', {
-      antialias: true,
-      preserveDrawingBuffer: true
-    }) as WebGLRenderingContext | null;
-
-    if (!gl) {
-      onCompileError('WebGL unavailable in preview. Deploy or open in new tab to see shaders.');
-      return;
-    }
+  const onContextCreate = (gl: ExpoWebGLRenderingContext) => {
     glRef.current = gl;
 
     const positionBuffer = gl.createBuffer();
@@ -163,19 +132,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
       -1,  1,
        1,  1,
     ]), gl.STATIC_DRAW);
-
-    const resize = () => {
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.floor(rect.width * dpr);
-      canvas.height = Math.floor(rect.height * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    };
-
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(container);
-    resize();
+    positionBufferRef.current = positionBuffer;
 
     tryCompileShader(gl, shaderCodeRef.current);
     lastCompiledCodeRef.current = shaderCodeRef.current;
@@ -188,7 +145,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
     let lastPauseTime = 0;
 
     const render = () => {
-      if (!glRef.current || !canvasRef.current) return;
+      if (!glRef.current) return;
 
       const glContext = glRef.current;
 
@@ -199,6 +156,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
 
       if (!programRef.current) {
         animationRef.current = requestAnimationFrame(render);
+        glContext.endFrameEXP();
         return;
       }
 
@@ -227,7 +185,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
 
       const positionLoc = glContext.getAttribLocation(programRef.current, 'a_position');
       glContext.enableVertexAttribArray(positionLoc);
-      glContext.bindBuffer(glContext.ARRAY_BUFFER, positionBuffer);
+      glContext.bindBuffer(glContext.ARRAY_BUFFER, positionBufferRef.current);
       glContext.vertexAttribPointer(positionLoc, 2, glContext.FLOAT, false, 0, 0);
 
       const timeLoc = glContext.getUniformLocation(programRef.current, 'u_time');
@@ -235,7 +193,7 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
 
       const resolutionLoc = glContext.getUniformLocation(programRef.current, 'u_resolution');
       if (resolutionLoc) {
-        glContext.uniform2f(resolutionLoc, canvasRef.current.width, canvasRef.current.height);
+        glContext.uniform2f(resolutionLoc, gl.drawingBufferWidth, gl.drawingBufferHeight);
       }
 
       const touchLoc = glContext.getUniformLocation(programRef.current, 'u_touch');
@@ -243,58 +201,35 @@ export const WebGLCanvas = forwardRef<WebGLCanvasRef, WebGLCanvasProps>(({
 
       glContext.drawArrays(glContext.TRIANGLE_STRIP, 0, 4);
 
+      glContext.endFrameEXP();
       animationRef.current = requestAnimationFrame(render);
     };
 
-    animationRef.current = requestAnimationFrame(render);
+    render();
+  };
 
+  useEffect(() => {
     return () => {
-      resizeObserver.disconnect();
       if (fpsIntervalRef.current) {
         clearInterval(fpsIntervalRef.current);
       }
       cancelAnimationFrame(animationRef.current);
-      if (canvas.parentNode) {
-        canvas.parentNode.removeChild(canvas);
-      }
     };
-  }, [onCompileError, onFpsUpdate]);
-
-  if (Platform.OS !== 'web') {
-    return (
-      <View style={styles.container}>
-        <View style={styles.fallback} />
-      </View>
-    );
-  }
+  }, []);
 
   return (
-    <div
-      ref={(el) => { containerRef.current = el; }}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: '#000',
-        overflow: 'hidden',
-      }}
-    />
+    <View style={styles.container}>
+      <GLView
+        style={StyleSheet.absoluteFill}
+        onContextCreate={onContextCreate}
+      />
+    </View>
   );
 });
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: '#000',
-  },
-  fallback: {
-    flex: 1,
-    backgroundColor: '#1a1a2e',
   },
 });
