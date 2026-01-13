@@ -1,14 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   View,
   StyleSheet,
   Platform,
-  KeyboardAvoidingView,
   TextInput,
   Keyboard,
-  TouchableOpacity,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { KeyboardToolbar } from './KeyboardToolbar';
 
 let WebEditor: any;
 let highlight: any;
@@ -81,33 +79,12 @@ interface CodeEditorProps {
 }
 
 export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorProps) {
-  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
-
-  useEffect(() => {
-    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
-
-    return () => {
-      showSubscription.remove();
-      hideSubscription.remove();
-    };
-  }, []);
-
   if (!visible) return null;
 
   const lineHeight = Math.round(fontSize * 1.5);
 
-  const renderDismissButton = () => {
-    if (!isKeyboardVisible || Platform.OS === 'web') return null;
-    return (
-      <TouchableOpacity 
-        style={styles.dismissButton} 
-        onPress={() => Keyboard.dismiss()}
-        activeOpacity={0.7}
-      >
-        <Ionicons name="chevron-down" size={24} color="#fff" />
-      </TouchableOpacity>
-    );
+  const handleDismissKeyboard = () => {
+    Keyboard.dismiss();
   };
 
   if (Platform.OS === 'web' && WebEditor && highlight && languages) {
@@ -137,7 +114,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
   }
 
   if (NativeCodeEditor && Platform.OS !== 'web') {
-    const nativeEditorContent = (
+    return (
       <View style={styles.container}>
         <View style={styles.editorContainer}>
           <NativeCodeEditor
@@ -154,19 +131,9 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
             onChange={onChange}
           />
         </View>
-        {renderDismissButton()}
+        <KeyboardToolbar visible={visible} onDismiss={handleDismissKeyboard} />
       </View>
     );
-
-    if (Platform.OS === 'ios') {
-      return (
-        <KeyboardAvoidingView style={styles.container} behavior="padding">
-          {nativeEditorContent}
-        </KeyboardAvoidingView>
-      );
-    }
-
-    return nativeEditorContent;
   }
 
   // Fallback for any platform if specialized editors fail
@@ -194,7 +161,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
           placeholderTextColor="rgba(255, 255, 255, 0.3)"
         />
       </View>
-      {renderDismissButton()}
+      <KeyboardToolbar visible={visible} onDismiss={handleDismissKeyboard} />
     </View>
   );
 }
@@ -214,19 +181,5 @@ const styles = StyleSheet.create({
     color: '#fff',
     paddingHorizontal: 12,
     textAlignVertical: 'top',
-  },
-  dismissButton: {
-    position: 'absolute',
-    bottom: 16,
-    right: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
