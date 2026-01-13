@@ -84,28 +84,12 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
-    console.log('CodeEditor keyboard listeners setup', { platform: Platform.OS });
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const showSubscription = Keyboard.addListener(showEvent, () => {
-      console.log('Keyboard event fired:', showEvent);
-      setKeyboardVisible(true);
-    });
-    const hideSubscription = Keyboard.addListener(hideEvent, () => {
-      console.log('Keyboard event fired:', hideEvent);
-      setKeyboardVisible(false);
-    });
-
-    // Fallback: Also listen to generic show/hide for some Android versions
-    const showSubFallback = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hideSubFallback = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
 
     return () => {
       showSubscription.remove();
       hideSubscription.remove();
-      showSubFallback.remove();
-      hideSubFallback.remove();
     };
   }, []);
 
@@ -114,32 +98,15 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
   const lineHeight = Math.round(fontSize * 1.5);
 
   const renderDismissButton = () => {
-    // Show dismiss button on mobile when keyboard is visible.
-    // On web, isKeyboardVisible will be false because listeners won't fire.
-    if (!isKeyboardVisible && Platform.OS !== 'web') {
-      // For debugging/fallback, if the listener fails but user is in editor
-      // we might want a way to show it. But idiomatic way is event-driven.
-    }
-    
-    if (!isKeyboardVisible || Platform.OS === 'web') {
-      return null;
-    }
-
+    if (!isKeyboardVisible || Platform.OS === 'web') return null;
     return (
-      <View 
-        style={styles.dismissButtonContainer}
-        pointerEvents="box-none"
+      <TouchableOpacity 
+        style={styles.dismissButton} 
+        onPress={() => Keyboard.dismiss()}
+        activeOpacity={0.7}
       >
-        <TouchableOpacity 
-          style={styles.dismissButton} 
-          onPress={() => {
-            Keyboard.dismiss();
-          }}
-          activeOpacity={0.7}
-        >
-          <IconSymbol name="keyboard.chevron.compact.down" size={32} color="#fff" />
-        </TouchableOpacity>
-      </View>
+        <IconSymbol name="keyboard.chevron.compact.down" size={24} color="#fff" />
+      </TouchableOpacity>
     );
   };
 
@@ -248,30 +215,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     textAlignVertical: 'top',
   },
-  dismissButtonContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
-    zIndex: 9999,
-  },
   dismissButton: {
-    margin: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    position: 'absolute',
+    bottom: 16,
+    right: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4.65,
+    zIndex: 1000,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
