@@ -14,6 +14,7 @@ import { WebGLCanvas, WebGLCanvasRef } from '../src/components/WebGLCanvas';
 import { CodeEditor } from '../src/components/CodeEditor';
 import { ErrorBanner } from '../src/components/ErrorBanner';
 import { TopBar } from '../src/components/TopBar';
+import { Ionicons } from '@expo/vector-icons';
 import {
   Menu,
   LoadModal,
@@ -129,12 +130,8 @@ export default function ShaderEditorScreen() {
     setShaderIndex(index);
   };
 
-  const handleDoubleTap = useCallback(() => {
-    const now = Date.now();
-    if (now - lastTapRef.current < 300) {
-      setEditMode(prev => !prev);
-    }
-    lastTapRef.current = now;
+  const handleToggleFullscreen = useCallback(() => {
+    setEditMode(prev => !prev);
   }, []);
 
   const handleTouchMove = useCallback((event: any) => {
@@ -284,10 +281,8 @@ export default function ShaderEditorScreen() {
   return (
     <View
       style={styles.container}
-      onTouchEnd={handleDoubleTap}
       {...(Platform.OS === 'web' ? {
         onMouseMove: handleTouchMove,
-        onClick: handleDoubleTap,
       } : {})}
     >
       <WebGLCanvas
@@ -306,8 +301,18 @@ export default function ShaderEditorScreen() {
           paused={paused}
           onMenuPress={() => setMenuVisible(true)}
           onPlayPausePress={handlePlayPause}
+          onFullscreenPress={handleToggleFullscreen}
           visible={editMode}
         />
+
+        {!editMode && (
+          <TouchableOpacity
+            style={styles.exitFullscreenButton}
+            onPress={handleToggleFullscreen}
+          >
+            <Ionicons name="close" size={32} color="#fff" />
+          </TouchableOpacity>
+        )}
 
         <ErrorBanner error={compileError} />
 
@@ -383,5 +388,16 @@ const styles = StyleSheet.create({
   },
   editorWrapper: {
     flex: 1,
+  },
+  exitFullscreenButton: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 60 : 20,
+    right: 20,
+    zIndex: 1000,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 24,
+    padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

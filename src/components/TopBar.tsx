@@ -8,6 +8,7 @@ interface TopBarProps {
   paused: boolean;
   onMenuPress: () => void;
   onPlayPausePress: () => void;
+  onFullscreenPress: () => void;
   visible: boolean;
 }
 
@@ -17,6 +18,7 @@ export function TopBar({
   paused,
   onMenuPress,
   onPlayPausePress,
+  onFullscreenPress,
   visible,
 }: TopBarProps) {
   if (!visible) return null;
@@ -32,6 +34,9 @@ export function TopBar({
       </Text>
       
       <View style={styles.rightSection}>
+        <TouchableOpacity onPress={onFullscreenPress} style={styles.fullscreenButton}>
+          <Ionicons name="expand" size={20} color="#fff" />
+        </TouchableOpacity>
         <TouchableOpacity onPress={onPlayPausePress} style={styles.playButton}>
           <Ionicons 
             name={paused ? 'play' : 'pause'} 
@@ -68,7 +73,10 @@ const styles = StyleSheet.create({
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
+  },
+  fullscreenButton: {
+    padding: 4,
   },
   playButton: {
     padding: 4,
