@@ -8,7 +8,7 @@ import {
   Keyboard,
   TouchableOpacity,
 } from 'react-native';
-import { IconSymbol } from '../../components/ui/IconSymbol';
+import { Ionicons } from '@expo/vector-icons';
 
 let WebEditor: any;
 let highlight: any;
@@ -105,7 +105,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
         onPress={() => Keyboard.dismiss()}
         activeOpacity={0.7}
       >
-        <IconSymbol name="keyboard.chevron.compact.down" size={24} color="#fff" />
+        <Ionicons name="chevron-down" size={24} color="#fff" />
       </TouchableOpacity>
     );
   };
