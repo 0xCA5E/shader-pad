@@ -14,17 +14,60 @@ let NativeCodeEditor: any;
 let CodeEditorSyntaxStyles: any;
 
 if (Platform.OS === 'web') {
-  WebEditor = require('react-simple-code-editor').default;
-  const Prism = require('prismjs');
-  highlight = Prism.highlight;
-  languages = Prism.languages;
-  require('prismjs/components/prism-clike');
-  require('prismjs/components/prism-glsl');
-  require('prismjs/themes/prism-tomorrow.css');
+  try {
+    WebEditor = require('react-simple-code-editor').default;
+    const Prism = require('prismjs');
+    highlight = Prism.highlight;
+    languages = Prism.languages;
+    
+    // Ensure GLSL support is loaded
+    require('prismjs/components/prism-clike');
+    require('prismjs/components/prism-glsl');
+    
+    // Inject styles for the web editor
+    if (typeof document !== 'undefined') {
+      const styleId = 'prism-tomorrow-theme';
+      if (!document.getElementById(styleId)) {
+        const style = document.createElement('style');
+        style.id = styleId;
+        style.textContent = `
+          .prism-editor-wrapper {
+            background-color: transparent !important;
+            color: #fff !important;
+          }
+          .prism-editor-wrapper textarea, .prism-editor-wrapper pre {
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace !important;
+            font-size: inherit !important;
+            line-height: 1.5 !important;
+            padding: 10px !important;
+            outline: none !important;
+          }
+          code[class*="language-"], pre[class*="language-"] {
+            color: #ccc;
+            background: none;
+            text-align: left;
+            white-space: pre;
+            word-spacing: normal;
+            word-break: normal;
+            word-wrap: normal;
+            tab-size: 4;
+            hyphens: none;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load web editor dependencies:', e);
+  }
 } else {
-  const CodeEditorModule = require('@rivascva/react-native-code-editor');
-  NativeCodeEditor = CodeEditorModule.default;
-  CodeEditorSyntaxStyles = CodeEditorModule.CodeEditorSyntaxStyles;
+  try {
+    const CodeEditorModule = require('@rivascva/react-native-code-editor');
+    NativeCodeEditor = CodeEditorModule.default;
+    CodeEditorSyntaxStyles = CodeEditorModule.CodeEditorSyntaxStyles;
+  } catch (e) {
+    console.error('Failed to load native editor dependencies:', e);
+  }
 }
 
 interface CodeEditorProps {
@@ -39,21 +82,25 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
 
   const lineHeight = Math.round(fontSize * 1.5);
 
-  if (Platform.OS === 'web') {
+  if (Platform.OS === 'web' && WebEditor && highlight && languages) {
     return (
       <View style={styles.container}>
         <View style={styles.editorContainer}>
           <WebEditor
             value={value}
             onValueChange={onChange}
-            highlight={(code: string) => highlight(code, languages.glsl || languages.clike, 'glsl')}
+            highlight={(code: string) => {
+              const lang = languages.glsl || languages.clike || languages.javascript || {};
+              return highlight(code, lang, 'glsl');
+            }}
             padding={10}
             style={{
-              fontFamily: '"Fira code", "Fira Mono", monospace',
+              fontFamily: 'monospace',
               fontSize: fontSize,
               backgroundColor: 'transparent',
               color: '#fff',
               minHeight: '100%',
+              outline: 'none',
             }}
           />
         </View>
@@ -61,63 +108,64 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
     );
   }
 
-  if (!NativeCodeEditor) {
-    return (
+  if (NativeCodeEditor && Platform.OS !== 'web') {
+    const nativeEditorContent = (
       <View style={styles.container}>
         <View style={styles.editorContainer}>
-          <TextInput
-            style={[
-              styles.textInput,
-              {
-                fontSize,
-                lineHeight: lineHeight,
-                paddingTop: 8,
-              },
-            ]}
-            value={value}
-            onChangeText={onChange}
-            multiline
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="off"
-            spellCheck={false}
-            textAlignVertical="top"
-            placeholder="// Write your shader code here..."
-            placeholderTextColor="rgba(255, 255, 255, 0.3)"
+          <NativeCodeEditor
+            style={{
+              fontSize: fontSize,
+              inputLineHeight: lineHeight,
+              highlighterLineHeight: lineHeight,
+            }}
+            language="javascript"
+            syntaxStyle={CodeEditorSyntaxStyles.atomOneDark}
+            showLineNumbers
+            initialValue={value}
+            onChange={onChange}
           />
         </View>
       </View>
     );
+
+    if (Platform.OS === 'ios') {
+      return (
+        <KeyboardAvoidingView style={styles.container} behavior="padding">
+          {nativeEditorContent}
+        </KeyboardAvoidingView>
+      );
+    }
+
+    return nativeEditorContent;
   }
 
-  const nativeEditorContent = (
+  // Fallback for any platform if specialized editors fail
+  return (
     <View style={styles.container}>
       <View style={styles.editorContainer}>
-        <NativeCodeEditor
-          style={{
-            fontSize: fontSize,
-            inputLineHeight: lineHeight,
-            highlighterLineHeight: lineHeight,
-          }}
-          language="javascript"
-          syntaxStyle={CodeEditorSyntaxStyles.atomOneDark}
-          showLineNumbers
-          initialValue={value}
-          onChange={onChange}
+        <TextInput
+          style={[
+            styles.textInput,
+            {
+              fontSize,
+              lineHeight: lineHeight,
+              paddingTop: 8,
+            },
+          ]}
+          value={value}
+          onChangeText={onChange}
+          multiline
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          spellCheck={false}
+          textAlignVertical="top"
+          placeholder="// Write your shader code here..."
+          placeholderTextColor="rgba(255, 255, 255, 0.3)"
         />
       </View>
     </View>
   );
-
-  if (Platform.OS === 'ios') {
-    return (
-      <KeyboardAvoidingView style={styles.container} behavior="padding">
-        {nativeEditorContent}
-      </KeyboardAvoidingView>
-    );
-  }
-
-  return nativeEditorContent;
 }
 
 const styles = StyleSheet.create({
@@ -127,7 +175,7 @@ const styles = StyleSheet.create({
   editorContainer: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    overflow: Platform.OS === 'web' ? ('auto' as any) : undefined,
+    ...(Platform.OS === 'web' ? { overflow: 'auto' as any } : {}),
   },
   textInput: {
     flex: 1,
