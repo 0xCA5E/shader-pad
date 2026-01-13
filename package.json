@@ -22,6 +22,7 @@
     "@react-navigation/bottom-tabs": "^7.3.10",
     "@react-navigation/elements": "^2.3.8",
     "@react-navigation/native": "^7.1.6",
+    "@rivascva/react-native-code-editor": "^1.2.2",
     "@types/prismjs": "^1.26.5",
     "expo": "~54.0.31",
     "expo-blur": "~15.0.8",
