@@ -21,11 +21,12 @@ The app is configured for **native development via Expo Go**. The workflow uses 
 │   └── index.tsx        # Main shader editor screen
 ├── src/
 │   ├── components/
-│   │   ├── CodeEditor.tsx    # Transparent text editor with line numbers
-│   │   ├── ErrorBanner.tsx   # Collapsible error display
-│   │   ├── Menu.tsx          # Slide-out menu and modals
-│   │   ├── TopBar.tsx        # Header with shader name, FPS, controls
-│   │   └── WebGLCanvas.tsx   # WebGL shader rendering
+│   │   ├── CodeEditor.tsx     # Transparent text editor with line numbers
+│   │   ├── ErrorBanner.tsx    # Collapsible error display
+│   │   ├── KeyboardToolbar.tsx # Toolbar above keyboard with dismiss button
+│   │   ├── Menu.tsx           # Slide-out menu and modals
+│   │   ├── TopBar.tsx         # Header with shader name, FPS, controls
+│   │   └── WebGLCanvas.tsx    # WebGL shader rendering
 │   ├── data/
 │   │   ├── examples.ts       # Shader example templates
 │   │   └── inputs.ts         # Available shader inputs
@@ -80,6 +81,9 @@ Uses `react-native-worklets/plugin` for Reanimated compatibility.
 - Mobile-first design
 
 ## Recent Changes
+- Added KeyboardToolbar component that appears above the keyboard on mobile devices
+- Toolbar includes dismiss button, placeholder undo/redo, and code symbol buttons
+- Toolbar animates smoothly with keyboard show/hide events
 - Replaced native code editor with @rivascva/react-native-code-editor for syntax highlighting on mobile
 - Web continues to use react-simple-code-editor with GLSL/Prism highlighting
 - Added conditional imports to prevent web bundle conflicts
