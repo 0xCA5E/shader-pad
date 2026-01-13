@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
   TextInput,
+  Keyboard,
+  TouchableOpacity,
 } from 'react-native';
+import { IconSymbol } from '../../components/ui/IconSymbol';
 
 let WebEditor: any;
 let highlight: any;
@@ -78,9 +81,34 @@ interface CodeEditorProps {
 }
 
 export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorProps) {
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
   if (!visible) return null;
 
   const lineHeight = Math.round(fontSize * 1.5);
+
+  const renderDismissButton = () => {
+    if (!isKeyboardVisible || Platform.OS === 'web') return null;
+    return (
+      <TouchableOpacity 
+        style={styles.dismissButton} 
+        onPress={() => Keyboard.dismiss()}
+        activeOpacity={0.7}
+      >
+        <IconSymbol name="keyboard.chevron.compact.down" size={24} color="#fff" />
+      </TouchableOpacity>
+    );
+  };
 
   if (Platform.OS === 'web' && WebEditor && highlight && languages) {
     return (
@@ -126,6 +154,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
             onChange={onChange}
           />
         </View>
+        {renderDismissButton()}
       </View>
     );
 
@@ -165,6 +194,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
           placeholderTextColor="rgba(255, 255, 255, 0.3)"
         />
       </View>
+      {renderDismissButton()}
     </View>
   );
 }
@@ -184,5 +214,19 @@ const styles = StyleSheet.create({
     color: '#fff',
     paddingHorizontal: 12,
     textAlignVertical: 'top',
+  },
+  dismissButton: {
+    position: 'absolute',
+    bottom: 16,
+    right: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
