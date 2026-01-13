@@ -1,14 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import {
   View,
   StyleSheet,
   Platform,
-  Keyboard,
-  Animated,
   TouchableOpacity,
-  KeyboardEvent,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+
+let KeyboardAccessoryView: any = null;
+if (Platform.OS !== 'web') {
+  try {
+    const keyboardAccessory = require('react-native-keyboard-accessory');
+    KeyboardAccessoryView = keyboardAccessory.KeyboardAccessoryView;
+  } catch (e) {
+  }
+}
 
 interface KeyboardToolbarProps {
   visible: boolean;
@@ -16,72 +22,42 @@ interface KeyboardToolbarProps {
 }
 
 export function KeyboardToolbar({ visible, onDismiss }: KeyboardToolbarProps) {
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-  const translateY = useRef(new Animated.Value(100)).current;
-
-  useEffect(() => {
-    const keyboardWillShow = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (event: KeyboardEvent) => {
-        setKeyboardHeight(event.endCoordinates.height);
-        setIsKeyboardVisible(true);
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: Platform.OS === 'ios' ? event.duration || 250 : 150,
-          useNativeDriver: true,
-        }).start();
-      }
-    );
-
-    const keyboardWillHide = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      (event: KeyboardEvent) => {
-        const duration = Platform.OS === 'ios' ? (event?.duration || 250) : 150;
-        Animated.timing(translateY, {
-          toValue: 100,
-          duration,
-          useNativeDriver: true,
-        }).start(() => {
-          setIsKeyboardVisible(false);
-          setKeyboardHeight(0);
-        });
-      }
-    );
-
-    return () => {
-      keyboardWillShow.remove();
-      keyboardWillHide.remove();
-    };
-  }, [translateY]);
-
-  if (!visible || Platform.OS === 'web') return null;
-
-  if (!isKeyboardVisible && keyboardHeight === 0) return null;
+  if (!visible || Platform.OS === 'web' || !KeyboardAccessoryView) {
+    return null;
+  }
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        {
-          bottom: keyboardHeight,
-          transform: [{ translateY }],
-        },
-      ]}
+    <KeyboardAccessoryView
+      alwaysVisible={false}
+      hideBorder={true}
+      style={styles.accessoryContainer}
+      androidAdjustResize
     >
       <View style={styles.toolbar}>
         <View style={styles.leftSection}>
           <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
-            <Ionicons name="arrow-undo" size={20} color="rgba(255,255,255,0.5)" />
+            <Ionicons 
+              name="arrow-undo" 
+              size={20} 
+              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.5)'} 
+            />
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
-            <Ionicons name="arrow-redo" size={20} color="rgba(255,255,255,0.5)" />
+            <Ionicons 
+              name="arrow-redo" 
+              size={20} 
+              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.5)'} 
+            />
           </TouchableOpacity>
         </View>
         
         <View style={styles.symbolsSection}>
           <TouchableOpacity style={styles.symbolButton} activeOpacity={0.7}>
-            <Ionicons name="code-slash" size={18} color="rgba(255,255,255,0.7)" />
+            <Ionicons 
+              name="code-slash" 
+              size={18} 
+              color={Platform.OS === 'ios' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.7)'} 
+            />
           </TouchableOpacity>
         </View>
 
@@ -90,29 +66,36 @@ export function KeyboardToolbar({ visible, onDismiss }: KeyboardToolbarProps) {
           onPress={onDismiss}
           activeOpacity={0.7}
         >
-          <Ionicons name="chevron-down" size={22} color="#fff" />
+          <Ionicons 
+            name="chevron-down" 
+            size={22} 
+            color={Platform.OS === 'ios' ? '#007AFF' : '#fff'} 
+          />
         </TouchableOpacity>
       </View>
-    </Animated.View>
+    </KeyboardAccessoryView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    zIndex: 1000,
+  accessoryContainer: {
+    backgroundColor: 'transparent',
   },
   toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(30, 30, 30, 0.95)',
+    backgroundColor: Platform.select({
+      ios: 'rgba(209, 213, 219, 0.95)',
+      android: 'rgba(30, 30, 30, 0.98)',
+    }),
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    borderTopColor: Platform.select({
+      ios: 'rgba(0, 0, 0, 0.2)',
+      android: 'rgba(255, 255, 255, 0.1)',
+    }),
   },
   leftSection: {
     flexDirection: 'row',
@@ -134,6 +117,9 @@ const styles = StyleSheet.create({
     padding: 8,
     paddingHorizontal: 12,
     borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: Platform.select({
+      ios: 'rgba(0, 0, 0, 0.1)',
+      android: 'rgba(255, 255, 255, 0.1)',
+    }),
   },
 });
