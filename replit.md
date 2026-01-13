@@ -80,6 +80,9 @@ Uses `react-native-worklets/plugin` for Reanimated compatibility.
 - Mobile-first design
 
 ## Recent Changes
+- Replaced native code editor with @rivascva/react-native-code-editor for syntax highlighting on mobile
+- Web continues to use react-simple-code-editor with GLSL/Prism highlighting
+- Added conditional imports to prevent web bundle conflicts
 - Configured for Expo Go native development
 - Added tunnel support for remote device access
 - Simplified Metro config for native builds

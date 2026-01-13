@@ -3,21 +3,28 @@ import {
   View,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   TextInput,
 } from 'react-native';
 
-let Editor: any;
+let WebEditor: any;
 let highlight: any;
 let languages: any;
+let NativeCodeEditor: any;
+let CodeEditorSyntaxStyles: any;
 
 if (Platform.OS === 'web') {
-  Editor = require('react-simple-code-editor').default;
+  WebEditor = require('react-simple-code-editor').default;
   const Prism = require('prismjs');
   highlight = Prism.highlight;
   languages = Prism.languages;
   require('prismjs/components/prism-clike');
   require('prismjs/components/prism-glsl');
   require('prismjs/themes/prism-tomorrow.css');
+} else {
+  const CodeEditorModule = require('@rivascva/react-native-code-editor');
+  NativeCodeEditor = CodeEditorModule.default;
+  CodeEditorSyntaxStyles = CodeEditorModule.CodeEditorSyntaxStyles;
 }
 
 interface CodeEditorProps {
@@ -30,7 +37,31 @@ interface CodeEditorProps {
 export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorProps) {
   if (!visible) return null;
 
-  if (Platform.OS !== 'web') {
+  const lineHeight = Math.round(fontSize * 1.5);
+
+  if (Platform.OS === 'web') {
+    return (
+      <View style={styles.container}>
+        <View style={styles.editorContainer}>
+          <WebEditor
+            value={value}
+            onValueChange={onChange}
+            highlight={(code: string) => highlight(code, languages.glsl || languages.clike, 'glsl')}
+            padding={10}
+            style={{
+              fontFamily: '"Fira code", "Fira Mono", monospace',
+              fontSize: fontSize,
+              backgroundColor: 'transparent',
+              color: '#fff',
+              minHeight: '100%',
+            }}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  if (!NativeCodeEditor) {
     return (
       <View style={styles.container}>
         <View style={styles.editorContainer}>
@@ -39,7 +70,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
               styles.textInput,
               {
                 fontSize,
-                lineHeight: fontSize * 1.5,
+                lineHeight: lineHeight,
                 paddingTop: 8,
               },
             ]}
@@ -59,25 +90,34 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
     );
   }
 
-  return (
+  const nativeEditorContent = (
     <View style={styles.container}>
       <View style={styles.editorContainer}>
-        <Editor
-          value={value}
-          onValueChange={onChange}
-          highlight={(code: string) => highlight(code, languages.glsl || languages.clike, 'glsl')}
-          padding={10}
+        <NativeCodeEditor
           style={{
-            fontFamily: '"Fira code", "Fira Mono", monospace',
             fontSize: fontSize,
-            backgroundColor: 'transparent',
-            color: '#fff',
-            minHeight: '100%',
+            inputLineHeight: lineHeight,
+            highlighterLineHeight: lineHeight,
           }}
+          language="javascript"
+          syntaxStyle={CodeEditorSyntaxStyles.atomOneDark}
+          showLineNumbers
+          initialValue={value}
+          onChange={onChange}
         />
       </View>
     </View>
   );
+
+  if (Platform.OS === 'ios') {
+    return (
+      <KeyboardAvoidingView style={styles.container} behavior="padding">
+        {nativeEditorContent}
+      </KeyboardAvoidingView>
+    );
+  }
+
+  return nativeEditorContent;
 }
 
 const styles = StyleSheet.create({
