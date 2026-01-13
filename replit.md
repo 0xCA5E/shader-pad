@@ -4,15 +4,12 @@
 A minimalist mobile-first shader editor where the shader output fills the screen and the code editor is a transparent overlay. The shader recompiles live as you type, with a collapsible red error banner on compile failure.
 
 ## Current State
-The app is fully functional with all core features implemented:
-- WebGL shader rendering (works when deployed or accessed directly; Replit preview iframe has WebGL restrictions)
-- Live shader compilation with error feedback
-- Transparent code editor overlay with line numbers
-- Auto-save functionality
-- Slide-out menu with New/Save/Load/Rename/Examples/Inputs/Share
-- FPS display, Play/Pause, Undo/Redo, Font size adjustment
-- Double-tap to toggle fullscreen mode
-- 5 example shaders included
+The app is configured for **native development via Expo Go**. The workflow uses `--tunnel` mode to allow real devices to connect from anywhere.
+
+### Running the App
+1. Open Expo Go on your mobile device
+2. Scan the QR code shown in the Replit console output
+3. The app will load on your device
 
 ## Project Architecture
 
@@ -41,12 +38,14 @@ The app is fully functional with all core features implemented:
 │       └── uuid.ts           # UUID generation
 ├── assets/                   # Images and fonts
 ├── app.json                  # Expo configuration
+├── babel.config.js           # Babel with worklets plugin
+├── metro.config.js           # Metro bundler config
 └── package.json              # Dependencies
 ```
 
 ### Technology Stack
-- Expo (React Native) with Expo Web
-- WebGL for shader rendering
+- Expo (React Native) with Expo Go
+- expo-gl for native OpenGL ES rendering
 - AsyncStorage for local persistence
 - TypeScript
 
@@ -64,11 +63,23 @@ The app is fully functional with all core features implemented:
 - `u_resolution` - Canvas size in pixels
 - `u_touch` - Touch/mouse position (0-1 normalized)
 
+## Development Notes
+
+### Native-First Development
+This project prioritizes native development via Expo Go. The workflow is configured to:
+- Use `--tunnel` mode for device connectivity
+- Run Metro on port 8080
+- Display a QR code for easy device scanning
+
+### Babel Configuration
+Uses `react-native-worklets/plugin` for Reanimated compatibility.
+
 ## User Preferences
 - Dark theme UI
 - Monospace font (SpaceMono) for code
 - Mobile-first design
 
 ## Recent Changes
-- Initial implementation complete
-- All 4 phases implemented per design document
+- Configured for Expo Go native development
+- Added tunnel support for remote device access
+- Simplified Metro config for native builds

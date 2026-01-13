@@ -8,6 +8,10 @@ channel = "stable-24_05"
 localPort = 5000
 externalPort = 80
 
+[[ports]]
+localPort = 8080
+externalPort = 8080
+
 [workflows]
 runButton = "Project"
 
@@ -58,19 +62,19 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Expo Web"
+args = "Expo Go"
 
 [[workflows.workflow]]
-name = "Expo Web"
+name = "Expo Go"
 author = "agent"
 
 [workflows.workflow.metadata]
-outputType = "webview"
+outputType = "console"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "export HOST=0.0.0.0 && npx expo start --web --port 5000 --clear"
-waitForPort = 5000
+args = "export HOST=0.0.0.0 && npx expo start --tunnel --port 8080 --clear"
+waitForPort = 8080
 
 [agent]
 expertMode = true
