@@ -117,6 +117,7 @@ export function CodeEditor({ value, onChange, fontSize, visible }: CodeEditorPro
               fontSize: fontSize,
               inputLineHeight: lineHeight,
               highlighterLineHeight: lineHeight,
+              backgroundColor: 'transparent',
             }}
             language="javascript"
             syntaxStyle={CodeEditorSyntaxStyles.atomOneDark}
