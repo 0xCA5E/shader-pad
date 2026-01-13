@@ -81,9 +81,10 @@ Uses `react-native-worklets/plugin` for Reanimated compatibility.
 - Mobile-first design
 
 ## Recent Changes
-- Added KeyboardToolbar component that appears above the keyboard on mobile devices
-- Toolbar includes dismiss button, placeholder undo/redo, and code symbol buttons
-- Toolbar animates smoothly with keyboard show/hide events
+- Refactored KeyboardToolbar to use react-native-keyboard-accessory library for native integration
+- iOS: Light gray toolbar with dark icons, system blue dismiss button (matches native keyboard)
+- Android: Dark toolbar with light icons (matches Android keyboard aesthetic)
+- Toolbar is conditionally imported to avoid web bundling issues
 - Replaced native code editor with @rivascva/react-native-code-editor for syntax highlighting on mobile
 - Web continues to use react-simple-code-editor with GLSL/Prism highlighting
 - Added conditional imports to prevent web bundle conflicts
