@@ -79,7 +79,10 @@ export function KeyboardToolbar({ visible, onDismiss }: KeyboardToolbarProps) {
 
 const styles = StyleSheet.create({
   accessoryContainer: {
-    backgroundColor: 'transparent',
+    backgroundColor: Platform.select({
+      ios: '#D1D5DB',
+      android: 'rgba(30, 30, 30, 0.98)',
+    }),
   },
   toolbar: {
     flexDirection: 'row',
@@ -89,8 +92,8 @@ const styles = StyleSheet.create({
       ios: '#D1D5DB',
       android: 'rgba(30, 30, 30, 0.98)',
     }),
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderTopWidth: Platform.OS === 'ios' ? StyleSheet.hairlineWidth : 0,
     borderTopColor: Platform.select({
       ios: 'rgba(0, 0, 0, 0.3)',
@@ -99,23 +102,23 @@ const styles = StyleSheet.create({
   },
   leftSection: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 2,
   },
   actionButton: {
-    padding: 8,
+    padding: 6,
     borderRadius: 6,
   },
   symbolsSection: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 2,
   },
   symbolButton: {
-    padding: 8,
+    padding: 6,
     borderRadius: 6,
   },
   dismissButton: {
-    padding: 8,
-    paddingHorizontal: 12,
+    padding: 6,
+    paddingHorizontal: 10,
     borderRadius: 6,
     backgroundColor: Platform.select({
       ios: 'rgba(0, 0, 0, 0.08)',
