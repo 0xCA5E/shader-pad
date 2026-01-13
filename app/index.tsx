@@ -172,7 +172,7 @@ export default function ShaderEditorScreen() {
       await setCurrentShader(id);
       setCurrentShaderState(shader);
       resetHistory(shader.code);
-      setPaused(shader.settings.paused);
+      setPaused(false);
     }
   };
 
@@ -205,6 +205,7 @@ export default function ShaderEditorScreen() {
     await setCurrentShader(shader.id);
     setCurrentShaderState(shader);
     resetHistory(shader.code);
+    setPaused(false);
     await refreshShaderIndex();
   };
 
